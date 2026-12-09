@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fa">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="碰一碰 NFC 贴片，查看已签收包裹的商品、收件信息、地址与包装尺寸。">
+  <title>BOXDAY 包裹档案 · NFC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="edge-window">
+    <header class="browser-chrome">
+      <div class="tab-strip">
+        <div class="edge-mark" aria-label="Edge 风格包裹浏览器">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.8 15.1c-1.3 1.9-3.7 3.2-7 3.2-5.1 0-8.5-3-8.5-7.2 0-3.6 2.2-6.2 5.5-7.1-2.7 2-3.9 4-3.9 6.4 0 3.4 2.6 5.6 6.4 5.6 2.8 0 5.4-1 7.5-2.9.4.7.4 1.4 0 2Z" fill="currentColor"/>
+            <path d="M17.3 6.4c.8 1 1.3 2.2 1.3 3.7 0 3.1-2.4 5.2-5.8 5.2-2.4 0-4.3-1.5-4.3-3.4 0-1.6 1.2-2.8 3-2.8 1.5 0 2.7.9 2.7 2.1 0 .5-.2 1-.5 1.3.8-.3 1.3-1 1.3-2 0-1.6-1.3-2.8-3.3-2.8-2.7 0-4.8 2.1-4.8 5.1 0 2 1.5 3.4 3.8 3.4 3.8 0 6.8-2.6 7.5-5.7.3-1.4.1-2.8-.9-4.1Z" fill="currentColor" opacity=".5"/>
+          </svg>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="浏览器标签页">
+          <div class="tab is-active" role="tab" aria-selected="true">
+            <span class="tab__favicon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M3.5 6.8 10 3.5l6.5 3.3v6.4L10 16.5l-6.5-3.3V6.8Z" stroke="currentColor" stroke-width="1.3"/>
+                <path d="m3.8 7 6.2 3.2L16.2 7M10 10.2v6" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+            </span>
+            <span class="tab__title">我的包裹 · BOXDAY</span>
+            <span class="tab__audio" aria-hidden="true"></span>
+            <span class="tab__close" aria-hidden="true">×</span>
+          </div>
+          <button class="new-tab" type="button" aria-label="新建标签页" data-demo-action>+</button>
+        </div>
+
+        <div class="window-controls" aria-hidden="true">
+          <span>—</span>
+          <span>□</span>
+          <span>×</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar__nav">
+          <button class="tool-icon" id="backButton" type="button" aria-label="后退" title="后退">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m14.5 5.5-6.5 6.5 6.5 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="tool-icon is-disabled" id="forwardButton" type="button" aria-label="前进" title="前进">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9.5 5.5 6.5 6.5-6.5 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="tool-icon" id="reloadButton" type="button" aria-label="刷新" title="刷新">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 8a8 8 0 1 0 .4 7.2M19 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="tool-icon home-tool" type="button" aria-label="主页" title="主页" data-scroll-top>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m4 11 8-7 8 7v9H4v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M9 20v-5h6v5" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="address-bar" type="button" id="copyLinkButton" aria-label="复制当前包裹链接">
+          <span class="address-bar__security">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5.5 8V6.5a4.5 4.5 0 1 1 9 0V8m-10 0h11v8h-11V8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="address-bar__site">nfc.boxday.cn</span>
+          <span class="address-bar__path">/parcel/SF143867209056</span>
+          <span class="address-bar__secure">安全</span>
+          <span class="address-bar__copy">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="toolbar__actions">
+          <button class="tool-icon" id="favoriteButton" type="button" aria-label="收藏此页" title="收藏此页">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m12 4.8 2.3 4.6 5.1.7-3.7 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L4.6 10l5.1-.7L12 4.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="tool-icon collections-tool" type="button" aria-label="集锦" title="集锦" data-demo-action>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="profile-button" type="button" aria-label="个人资料" title="个人资料" data-demo-action>林</button>
+          <button class="tool-icon" id="menuButton" type="button" aria-label="打开设置及其他" aria-expanded="false" title="设置及其他">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="6" cy="12" r="1.4" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.4" fill="currentColor"/>
+              <circle cx="18" cy="12" r="1.4" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="edge-menu" id="edgeMenu" aria-hidden="true">
+          <div class="edge-menu__title">页面选项</div>
+          <button type="button" id="printButton">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 7V3h8v4M6 15H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M6 12h8v5H6v-5Z" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            打印包裹信息
+          </button>
+          <button type="button" id="copyMenuLink">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            复制页面链接
+          </button>
+          <hr>
+          <button type="button" data-scroll-top>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 16V4m-5 5 5-5 5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            返回页面顶部
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="page-breadcrumb">
+        <a href="#" data-scroll-top>
+          <span class="mini-logo">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 6.8 10 3.5l6.5 3.3v6.4L10 16.5l-6.5-3.3V6.8Z" stroke="currentColor" stroke-width="1.25"/>
+              <path d="m3.8 7 6.2 3.2L16.2 7M10 10.2v6" stroke="currentColor" stroke-width="1.25"/>
+            </svg>
+          </span>
+          BOXDAY
+        </a>
+        <span>/</span>
+        <span>我的包裹</span>
+        <button type="button" data-copy-page>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M8 12 12 8m-4.4 7.2-1.4 1.4a2.8 2.8 0 0 1-4-4l2.8-2.8a2.8 2.8 0 0 1 4 0m2-3.6 1.4-1.4a2.8 2.8 0 0 1 4 4l-2.8 2.8a2.8 2.8 0 0 1-4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          分享
+        </button>
+      </div>
+
+      <section class="hero">
+        <div class="hero__copy">
+          <div class="nfc-read">
+            <span class="nfc-read__icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            已通过 NFC 读取
+          </div>
+          <h1>包裹已抵达，<br><span>欢迎回家。</span></h1>
+          <p>碰一碰包裹上的 NFC 贴片，就能随时查看这份专属包裹档案。商品信息、收件资料与包装参数都已为你整理好了。</p>
+          <div class="hero__actions">
+            <button class="primary-button" id="receivedButton" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="m4.5 10 3.4 3.4L15.7 5.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>确认已收到</span>
+            </button>
+            <a class="secondary-button" href="#package">
+              查看包裹信息
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <div class="hero__meta">
+            <span><i class="meta-dot meta-dot--green"></i> 贴片状态正常</span>
+            <span>读取于 12 月 10 日 14:32</span>
+          </div>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+          <div class="nfc-orbit nfc-orbit--one"></div>
+          <div class="nfc-orbit nfc-orbit--two"></div>
+          <div class="nfc-orbit nfc-orbit--three"></div>
+          <div class="nfc-board">
+            <div class="nfc-board__top">
+              <span>PARCEL IDENTITY</span>
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6 13.5a5.5 5.5 0 0 1 5.5 5.5M6 9a10 10 0 0 1 10 10M6 4.5A14.5 14.5 0 0 1 20.5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="nfc-board__tag">
+              <svg viewBox="0 0 74 74" fill="none">
+                <rect x="7" y="7" width="60" height="60" rx="15" stroke="currentColor" stroke-width="2"/>
+                <path d="M27 24a21 21 0 0 1 21 21M27 32a13 13 0 0 1 13 13M27 40a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="27" cy="48" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="nfc-board__info">
+              <strong>NFC-0712</strong>
+              <span>BOXDAY · 已加密绑定</span>
+            </div>
+            <div class="nfc-board__package">
+              <span class="package-lid"></span>
+              <span class="package-face"></span>
+            </div>
+          </div>
+          <span class="floating-chip floating-chip--one">TAP</span>
+          <span class="floating-chip floating-chip--two">READY</span>
+          <span class="floating-chip floating-chip--three">DONE</span>
+        </div>
+      </section>
+
+      <section class="summary-strip" aria-label="包裹摘要">
+        <div>
+          <span class="summary-strip__icon">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m4 10 3.2 3.2L16 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <p><span>包裹状态</span><strong>已送达</strong></p>
+        </div>
+        <div>
+          <span class="summary-strip__icon">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 6.8 10 3.5l6.5 3.3v6.4L10 16.5l-6.5-3.3V6.8Z" stroke="currentColor" stroke-width="1.35"/>
+              <path d="m3.8 7 6.2 3.2L16.2 7M10 10.2v6" stroke="currentColor" stroke-width="1.35"/>
+            </svg>
+          </span>
+          <p><span>运单编号</span><strong>SF1438 6720 9056</strong></p>
+        </div>
+        <div>
+          <span class="summary-strip__icon">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 3.5h10v13H5zM7.5 7h5M7.5 10h5M7.5 13h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <p><span>NFC 档案</span><strong>永久保留</strong></p>
+        </div>
+      </section>
+
+      <div class="content-layout" id="package">
+        <div class="content-main">
+          <article class="surface-card product-card">
+            <header class="card-heading">
+              <div>
+                <span class="card-kicker">商品信息</span>
+                <h2>盒中好物</h2>
+              </div>
+              <span class="soft-badge">共 1 件</span>
+            </header>
+
+            <div class="product">
+              <div class="product-visual">
+                <svg viewBox="0 0 260 230" role="img" aria-label="山野手冲咖啡礼盒">
+                  <defs>
+                    <linearGradient id="bagBg" x1="85" y1="35" x2="175" y2="203" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#285e8d"/>
+                      <stop offset="1" stop-color="#123c66"/>
+                    </linearGradient>
+                    <linearGradient id="cupBg" x1="178" y1="149" x2="224" y2="195" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#f8fafc"/>
+                      <stop offset="1" stop-color="#d5e2ec"/>
+                    </linearGradient>
+                    <filter id="productShadow" x="25" y="20" width="225" height="210" filterUnits="userSpaceOnUse">
+                      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#0f4c81" flood-opacity=".2"/>
+                    </filter>
+                  </defs>
+                  <path d="M30 183c38-17 63 9 103-3 38-12 71-8 97 4v46H30v-47Z" fill="#d8e7f2"/>
+                  <g filter="url(#productShadow)">
+                    <rect x="78" y="28" width="104" height="178" rx="7" fill="url(#bagBg)"/>
+                    <path d="M78 42h104" stroke="#7faac9" stroke-width="2" stroke-dasharray="4 5"/>
+                    <circle cx="130" cy="98" r="32" fill="none" stroke="#b4d3e6" stroke-opacity=".58"/>
+                    <path d="M114 94c8-13 24-13 32 0-10 7-22 7-32 0Z" fill="#dcecf6"/>
+                    <text x="130" y="118" text-anchor="middle" fill="#fff" font-family="'Microsoft YaHei',sans-serif" font-size="18" font-weight="700" letter-spacing="2">山野</text>
+                    <text x="130" y="140" text-anchor="middle" fill="#d9eafa" font-family="'Microsoft YaHei',sans-serif" font-size="10" letter-spacing="2">手冲咖啡</text>
+                    <text x="130" y="181" text-anchor="middle" fill="#a8c7dc" font-family="Segoe UI,sans-serif" font-size="6.5" letter-spacing="1.1">ETHIOPIA · 250g</text>
+                  </g>
+                  <g>
+                    <path d="M187 153h31v42h-31z" fill="url(#cupBg)"/>
+                    <path d="M218 161c17-2 18 24 0 23" fill="none" stroke="#d2e0ea" stroke-width="5"/>
+                    <path d="M191 157h23" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M195 165c4-5 12-5 16 0" fill="none" stroke="#9eb6c6" stroke-width="1.5"/>
+                  </g>
+                  <rect x="55" y="43" width="43" height="21" rx="4" fill="#075f9e"/>
+                  <text x="76.5" y="56.7" text-anchor="middle" fill="#fff" font-family="Segoe UI,sans-serif" font-size="7" font-weight="600" letter-spacing=".7">NFC READ</text>
+                </svg>
+                <span class="product-visual__tag">限定礼盒</span>
+              </div>
+
+              <div class="product-info">
+                <div class="product-info__eyebrow">
+                  <span>精品咖啡 / 手冲</span>
+                  <span>SKU · CF-ET-250</span>
+                </div>
+                <h3>埃塞俄比亚日晒<br>手冲咖啡礼盒</h3>
+                <p>花香与莓果调性，搭配陶瓷分享杯与手作滤纸。适合在安静的早晨，慢慢冲一杯。</p>
+                <div class="flavor-row">
+                  <span>茉莉</span><span>蓝莓</span><span>蜂蜜</span>
+                </div>
+                <dl class="product-specs">
+                  <div><dt>烘焙度</dt><dd>浅中烘焙</dd></div>
+                  <div><dt>净含量</dt><dd>250 g</dd></div>
+                  <div><dt>保质期</dt><dd>12 个月</dd></div>
+                  <div><dt>订单编号</dt><dd>BD-20261208-0712</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <header class="card-heading">
+              <div>
+                <span class="card-kicker">收件信息</span>
+                <h2>联络与地址</h2>
+              </div>
+              <span class="soft-badge soft-badge--verified">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="m5 10 3 3 7-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                信息已核验
+              </span>
+            </header>
+
+            <div class="contact-grid">
+              <div class="info-cell">
+                <span class="info-cell__icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M4.5 21c.7-4.3 3.2-6.5 7.5-6.5s6.8 2.2 7.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="field-label">收件人</span>
+                  <strong>林知夏</strong>
+                  <span class="field-note">女士</span>
+                </div>
+              </div>
+              <div class="info-cell">
+                <span class="info-cell__icon">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M8.2 4.7 10.1 9 8.5 10.5c1 2.3 2.7 4 5 5l1.5-1.6 4.3 1.9-.3 3.3c-.1.8-.7 1.4-1.5 1.4C9.7 20.5 3.5 14.3 3.5 6.5c0-.8.6-1.4 1.4-1.5l3.3-.3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <div>
+                  <span class="field-label">联系电话</span>
+                  <strong>138 2846 9052</strong>
+                  <button class="inline-action" type="button" data-copy="13828469052">复制</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="address-box">
+              <span class="address-box__icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20 10c0 5.8-8 11-8 11S4 15.8 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.6"/>
+                  <circle cx="12" cy="10" r="2.8" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+              </span>
+              <div>
+                <span class="field-label">收货地址</span>
+                <p>浙江省杭州市西湖区云栖路 88 号<br>山语公寓 2 幢 1206 室</p>
+              </div>
+              <button class="outline-button" type="button" data-copy="浙江省杭州市西湖区云栖路88号山语公寓2幢1206室">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                复制地址
+              </button>
+            </div>
+            <p class="privacy-note">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 8V6.5a4.5 4.5 0 0 1 9 0V8m-10 0h11v8h-11V8Z" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+              NFC 档案仅在当前包裹标签页内展示，请勿随意分享包含个人信息的页面链接。
+            </p>
+          </article>
+
+          <article class="surface-card dimension-card">
+            <header class="card-heading">
+              <div>
+                <span class="card-kicker">包装参数</span>
+                <h2>尺寸与重量</h2>
+              </div>
+              <span class="soft-badge soft-badge--warning">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="m10 2.5 6.5 15M10 2.5l-6.5 15M6.5 12h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                易碎品
+              </span>
+            </header>
+
+            <div class="dimension-content">
+              <div class="box-diagram">
+                <svg viewBox="0 0 330 190" role="img" aria-label="包裹尺寸示意图：长32厘米，宽24厘米，高18厘米">
+                  <defs>
+                    <linearGradient id="boxFront" x1="90" y1="78" x2="223" y2="167" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#5b9ed6"/>
+                      <stop offset="1" stop-color="#2c76b6"/>
+                    </linearGradient>
+                    <linearGradient id="boxSide" x1="224" y1="88" x2="276" y2="153" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#2e78b5"/>
+                      <stop offset="1" stop-color="#19588d"/>
+                    </linearGradient>
+                    <linearGradient id="boxTop" x1="100" y1="53" x2="231" y2="85" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#9ac9ea"/>
+                      <stop offset="1" stop-color="#6ba9d7"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M38 157h259" stroke="#cbd8e4" stroke-width="1" stroke-dasharray="4 4"/>
+                  <path d="m88 77 111-32 73 37-111 35-73-40Z" fill="url(#boxTop)"/>
+                  <path d="m88 77 73 40v54l-73-38V77Z" fill="url(#boxFront)"/>
+                  <path d="m161 117 111-35v53l-111 36v-54Z" fill="url(#boxSide)"/>
+                  <path d="m88 77 73 40 111-35M161 117v54" stroke="#fff" stroke-opacity=".25"/>
+                  <path d="m144 68 17 9 17-9-8-4-9 4-9-4-8 4Z" fill="#d8ebf7"/>
+                  <path d="M111 95h22v30h-22z" fill="#f5faff" opacity=".9"/>
+                  <path d="M115 101h14M115 106h11M115 111h8" stroke="#2f79b4" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M94 151h65M94 156h31M210 132h25" stroke="#d9e8f3" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M78 166h103" stroke="#7896ae" stroke-width="1"/>
+                  <path d="m78 162 0 8m103-8 0 8" stroke="#7896ae" stroke-width="1"/>
+                  <text x="129" y="182" text-anchor="middle" fill="#607a90" font-family="Segoe UI,sans-serif" font-size="9">32 cm</text>
+                  <path d="m279 116 37-12" stroke="#7896ae" stroke-width="1"/>
+                  <text x="300" y="146" fill="#607a90" font-family="Segoe UI,sans-serif" font-size="9">24 cm</text>
+                  <path d="M68 79v88" stroke="#7896ae" stroke-width="1"/>
+                  <text x="56" y="126" text-anchor="middle" fill="#607a90" font-family="Segoe UI,sans-serif" font-size="9" transform="rotate(-90 56 126)">18 cm</text>
+                </svg>
+              </div>
+
+              <dl class="dimension-stats">
+                <div><dt>长 × 宽 × 高</dt><dd>32 × 24 × 18 <small>cm</small></dd></div>
+                <div><dt>包装重量</dt><dd>1.86 <small>kg</small></dd></div>
+                <div><dt>包装类型</dt><dd class="text-value">加厚礼盒 · 防震填充</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+
+        <aside class="content-side">
+          <section class="nfc-panel">
+            <div class="nfc-panel__topline">
+              <span>NFC PACKAGE</span>
+              <span class="nfc-panel__status"><i></i> 在线</span>
+            </div>
+            <div class="nfc-panel__signal">
+              <span></span><span></span><span></span>
+              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="5" y="5" width="54" height="54" rx="14" stroke="currentColor" stroke-width="2"/>
+                <path d="M22 20a27 27 0 0 1 27 27M22 28a19 19 0 0 1 19 19M22 36a11 11 0 0 1 11 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+                <circle cx="22" cy="47" r="2.4" fill="currentColor"/>
+              </svg>
+            </div>
+            <span class="nfc-panel__eyebrow">NFC 包裹身份</span>
+            <h2>贴片已读取</h2>
+            <p>这张小小贴片，是包裹入住你生活后的数字纪念卡。</p>
+            <dl class="nfc-data">
+              <div><dt>贴片编号</dt><dd>NFC-0712</dd></div>
+              <div><dt>绑定状态</dt><dd>已加密绑定</dd></div>
+              <div><dt>首次读取</dt><dd>今天 14:32</dd></div>
+            </dl>
+            <button class="panel-button" type="button" data-copy-page>
+              复制包裹档案链接
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </section>
+
+          <section class="surface-card help-card">
+            <span class="card-kicker">售后服务</span>
+            <h2>需要帮助？</h2>
+            <p>商品破损、缺少配件或需要退换，请联系 BOXDAY 客服。</p>
+            <a class="support-row" href="tel:4008800712">
+              <span class="support-row__icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M8.2 4.7 10.1 9 8.5 10.5c1 2.3 2.7 4 5 5l1.5-1.6 4.3 1.9-.3 3.3c-.1.8-.7 1.4-1.5 1.4C9.7 20.5 3.5 14.3 3.5 6.5c0-.8.6-1.4 1.4-1.5l3.3-.3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span><small>客服热线</small><strong>400 880 0712</strong></span>
+              <svg class="support-row__arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </a>
+          </section>
+
+          <section class="surface-card reminder-card">
+            <span class="reminder-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div>
+              <strong>下一次碰一碰</strong>
+              <p>这个网页可以随时再次打开，无需登录。</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="page-footer">
+        <div>
+          <span class="mini-logo">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 6.8 10 3.5l6.5 3.3v6.4L10 16.5l-6.5-3.3V6.8Z" stroke="currentColor" stroke-width="1.25"/>
+              <path d="m3.8 7 6.2 3.2L16.2 7M10 10.2v6" stroke="currentColor" stroke-width="1.25"/>
+            </svg>
+          </span>
+          BOXDAY NFC
+        </div>
+        <p>碰一碰，让每件包裹都有迹可循。</p>
+        <span>© 2026 BOXDAY</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="m5 10 3 3 7-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>已复制</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
